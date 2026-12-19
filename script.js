@@ -348,11 +348,12 @@ document.addEventListener("DOMContentLoaded", () => {
     fullscreenBtn.addEventListener("click", toggleFullscreen);
 
     // --- Atajos de Teclado ---
+    // Usamos Alt+Shift+... para evitar conflictos con atajos reservados del navegador
     document.addEventListener("keydown", (e) => {
         const key = e.key.toLowerCase();
 
-        // Ctrl + Shift + A -> Mostrar / Ocultar menú
-        if (e.ctrlKey && e.shiftKey && key === "a") {
+        // Alt + Shift + A -> Mostrar / Ocultar menú (no reservado por navegadores)
+        if (e.altKey && e.shiftKey && key === "a") {
             e.preventDefault();
             toggleMenu();
             return;
@@ -365,30 +366,33 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Atajos directos con Ctrl (sin Shift ni Alt)
-        if (e.ctrlKey && !e.shiftKey && !e.altKey) {
-            if (key === "a") {
-                e.preventDefault(); // Evita seleccionar todo el texto
+        // Atajos con Alt + Shift (sin Ctrl) - no reservados por navegadores
+        if (e.altKey && e.shiftKey && !e.ctrlKey) {
+            if (key === "p") {        // Alt+Shift+P: Pausar/Reanudar
+                e.preventDefault();
                 togglePlayPause();
-            } else if (key === "s") {
-                e.preventDefault(); // Evita abrir diálogo de guardar página
+            } else if (key === "r") {  // Alt+Shift+R: Reiniciar
+                e.preventDefault();
                 resetProgress();
-            } else if (key === "d") {
-                e.preventDefault(); // Evita agregar a marcadores
+            } else if (key === "t") {  // Alt+Shift+T: Tema
+                e.preventDefault();
                 toggleTheme();
-            } else if (key === "f") {
-                e.preventDefault(); // Evita abrir buscador del navegador
+            } else if (key === "v") {  // Alt+Shift+V: Velocidad (V de Velocity)
+                e.preventDefault();
                 cycleSpeed();
-            } else if (key === "b") {
+            } else if (key === "b") {  // Alt+Shift+B: BSOD
                 e.preventDefault();
                 triggerBSOD();
-            } else if (key === "m") {
+            } else if (key === "m") {  // Alt+Shift+M: Sonidos (Mute)
                 e.preventDefault();
                 toggleSound();
+            } else if (key === "f") {  // Alt+Shift+F: Fullscreen
+                e.preventDefault();
+                toggleFullscreen();
             }
         }
 
-        // F11 -> Pantalla completa
+        // F11 -> Pantalla completa (nativo del navegador, funciona pero no prevenible siempre)
         if (e.key === "F11") {
             e.preventDefault();
             toggleFullscreen();

@@ -57,17 +57,21 @@ Las preferencias se guardan y restauran automáticamente al recargar:
 - Estado de sonidos (activado/desactivado)
 
 ### ⌨️ Atajos de Teclado Completos
+
+> **Nota:** Se usan combinaciones **`Alt + Shift + ...`** para evitar conflictos con atajos reservados del navegador (`Ctrl+A` = Seleccionar todo, `Ctrl+S` = Guardar, `Ctrl+D` = Marcar página, `Ctrl+F` = Buscar, `Ctrl+B` = Marcadores, `Ctrl+Shift+A` = Complementos en Firefox).
+
 | Atajo | Acción |
 |-------|--------|
-| `Ctrl + Shift + A` | Abrir/cerrar menú secreto |
+| `Alt + Shift + A` | Abrir/cerrar menú secreto |
 | `Esc` | Cerrar menú secreto |
-| `Ctrl + A` | Pausar/Reanudar progreso |
-| `Ctrl + S` | Reiniciar desde 0% |
-| `Ctrl + D` | Cambiar tema (Win10 ↔ Win11) |
-| `Ctrl + F` | Ciclar velocidad |
-| `Ctrl + B` | Simular BSOD (Pantalla Azul) |
-| `Ctrl + M` | Activar/Desactivar sonidos |
-| `F11` | Pantalla completa |
+| `Alt + Shift + P` | Pausar/Reanudar progreso |
+| `Alt + Shift + R` | Reiniciar desde 0% |
+| `Alt + Shift + T` | Cambiar tema (Win10 ↔ Win11) |
+| `Alt + Shift + V` | Ciclar velocidad (Velocity) |
+| `Alt + Shift + B` | Simular BSOD (Pantalla Azul) |
+| `Alt + Shift + M` | Activar/Desactivar sonidos (Mute) |
+| `Alt + Shift + F` | Pantalla completa |
+| `F11` | Pantalla completa (nativo del navegador) |
 
 ---
 
@@ -201,11 +205,11 @@ La aplicación está desplegada automáticamente en GitHub Pages. Cada push a `m
 ## 📖 Guía Completa de Uso
 
 ### 1. Primera vez / Interacción inicial
-Al abrir la página verás la pantalla de actualización de Windows. **Importante:** Los sonidos requieren una interacción del usuario primero (política de autoplay del navegador). Haz **clic en cualquier parte de la pantalla** o presiona `Ctrl + Shift + A` para abrir el menú — esto habilita el `AudioContext`.
+Al abrir la página verás la pantalla de actualización de Windows. **Importante:** Los sonidos requieren una interacción del usuario primero (política de autoplay del navegador). Haz **clic en cualquier parte de la pantalla** o presiona `Alt + Shift + A` para abrir el menú — esto habilita el `AudioContext`.
 
 ### 2. Menú Secreto (Panel de Control)
 
-**Abrir:** `Ctrl + Shift + A`  |  **Cerrar:** `Esc` o botón `✕`
+**Abrir:** `Alt + Shift + A`  |  **Cerrar:** `Esc` o botón `✕`
 
 El menú aparece deslizándose desde arriba con un indicador de estado (● verde = corriendo, ● ámbar = pausado).
 
@@ -213,29 +217,30 @@ El menú aparece deslizándose desde arriba con un indicador de estado (● verd
 
 | Botón | Atajo | Descripción |
 |-------|-------|-------------|
-| **▶ Pausar / Reanudar progreso** | `Ctrl + A` | Alterna la simulación. Al pausar, el spinner se detiene y la barra se queda fija. |
-| **↻ Reiniciar desde 0%** | `Ctrl + S` | Resetea la barra al 0%, mensajes iniciales y reinicia el bucle. |
-| **🎨 Cambiar a Win 11 (Negro) / Win 10 (Azul)** | `Ctrl + D` | Alterna entre tema azul clásico (Win10) y negro puro (Win11). El indicador del botón (●) cambia de color. |
-| **⚡ Velocidad: Normal** | `Ctrl + F` | Cicla: **Súper Lenta** → **Lenta** → **Normal** → **Rápida** → (vuelve a Súper Lenta). El nombre se actualiza en el botón. |
-| **💀 Simular Pantalla Azul (BSOD)** | `Ctrl + B` | Lanza una BSOD realista con progreso 0→100%, código `CRITICAL_PROCESS_DIED`, QR simulado y sonido grave. Al terminar, vuelve solo al simulador. |
-| **🔊 Activar / Desactivar sonidos** | `Ctrl + M` | Toggle global. Al activar, suena un tono de confirmación. Los sonidos incluyen: *tick* por cada %, melodía al 100%, error en BSOD. |
-| **⛶ Pantalla completa** | `F11` | Alterna modo fullscreen nativo del navegador. Ideal para bromas en kioscos. |
+| **▶ Pausar / Reanudar progreso** | `Alt + Shift + P` | Alterna la simulación. Al pausar, el spinner se detiene y la barra se queda fija. |
+| **↻ Reiniciar desde 0%** | `Alt + Shift + R` | Resetea la barra al 0%, mensajes iniciales y reinicia el bucle. |
+| **🎨 Cambiar a Win 11 (Negro) / Win 10 (Azul)** | `Alt + Shift + T` | Alterna entre tema azul clásico (Win10) y negro puro (Win11). El indicador del botón (●) cambia de color. |
+| **⚡ Velocidad: Normal** | `Alt + Shift + V` | Cicla: **Súper Lenta** → **Lenta** → **Normal** → **Rápida** → (vuelve a Súper Lenta). El nombre se actualiza en el botón. |
+| **💀 Simular Pantalla Azul (BSOD)** | `Alt + Shift + B` | Lanza una BSOD realista con progreso 0→100%, código `CRITICAL_PROCESS_DIED`, QR simulado y sonido grave. Al terminar, vuelve solo al simulador. |
+| **🔊 Activar / Desactivar sonidos** | `Alt + Shift + M` | Toggle global. Al activar, suena un tono de confirmación. Los sonidos incluyen: *tick* por cada %, melodía al 100%, error en BSOD. |
+| **⛶ Pantalla completa** | `Alt + Shift + F` | Alterna modo fullscreen nativo del navegador. Ideal para bromas en kioscos. |
 
 ### 3. Atajos de Teclado — Referencia Rápida
 
 | Combinación | Acción | Funciona con menú cerrado |
 |-------------|--------|---------------------------|
-| `Ctrl + Shift + A` | Abrir/cerrar menú secreto | ✅ Sí |
+| `Alt + Shift + A` | Abrir/cerrar menú secreto | ✅ Sí |
 | `Esc` | Cerrar menú (si está abierto) | ✅ Sí |
-| `Ctrl + A` | Pausar/Reanudar | ✅ Sí |
-| `Ctrl + S` | Reiniciar al 0% | ✅ Sí |
-| `Ctrl + D` | Cambiar tema | ✅ Sí |
-| `Ctrl + F` | Cambiar velocidad | ✅ Sí |
-| `Ctrl + B` | Lanzar BSOD | ✅ Sí |
-| `Ctrl + M` | Toggle sonidos | ✅ Sí |
-| `F11` | Fullscreen | ✅ Sí |
+| `Alt + Shift + P` | Pausar/Reanudar | ✅ Sí |
+| `Alt + Shift + R` | Reiniciar al 0% | ✅ Sí |
+| `Alt + Shift + T` | Cambiar tema | ✅ Sí |
+| `Alt + Shift + V` | Cambiar velocidad | ✅ Sí |
+| `Alt + Shift + B` | Lanzar BSOD | ✅ Sí |
+| `Alt + Shift + M` | Toggle sonidos | ✅ Sí |
+| `Alt + Shift + F` | Fullscreen | ✅ Sí |
+| `F11` | Fullscreen (nativo) | ✅ Sí |
 
-> **Nota:** Todos los atajos `Ctrl + letra` funcionan **sin necesidad de tener el menú abierto**. Están diseñados para control rápido "a ciegas" durante una broma o demo.
+> **Nota:** Todos los atajos `Alt + Shift + letra` funcionan **sin necesidad de tener el menú abierto**. Están diseñados para control rápido "a ciegas" durante una broma o demo. **No usan `Ctrl`** para evitar conflictos con atajos reservados del navegador (Seleccionar todo, Guardar, Marcar, Buscar, Marcadores, Complementos).
 
 ### 4. Comportamiento de la Simulación
 
