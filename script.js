@@ -22,12 +22,65 @@ document.addEventListener("DOMContentLoaded", () => {
     const speedText = document.getElementById("speedText");
 
     const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundText = document.getElementById("soundText");
 
     // Estado de la simulación
     let progress = 0;
     let isPaused = false;
     let isWin11 = false;
     let timerId = null;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    // --- LocalStorage: Cargar preferencias guardadas ---
+    function loadPreferences() {
+        try {
+            const saved = localStorage.getItem("winUpdateSimPrefs");
+            if (saved) {
+                const prefs = JSON.parse(saved);
+                if (typeof prefs.isWin11 === "boolean") isWin11 = prefs.isWin11;
+                if (typeof prefs.currentSpeedIndex === "number" && prefs.currentSpeedIndex >= 0 && prefs.currentSpeedIndex < speeds.length) {
+                    currentSpeedIndex = prefs.currentSpeedIndex;
+                }
+                if (typeof prefs.soundEnabled === "boolean") soundEnabled = prefs.soundEnabled;
+            }
+        } catch (e) {
+            console.warn("No se pudieron cargar preferencias:", e);
+        }
+    }
+
+    function savePreferences() {
+        try {
+            localStorage.setItem("winUpdateSimPrefs", JSON.stringify({
+                isWin11,
+                currentSpeedIndex,
+                soundEnabled
+            }));
+        } catch (e) {
+            console.warn("No se pudieron guardar preferencias:", e);
+        }
+    }
+
+    // Aplicar preferencias cargadas al DOM
+    function applyLoadedPreferences() {
+        if (isWin11) {
+            body.classList.remove("theme-win10");
+            body.classList.add("theme-win11");
+            themeText.textContent = "Cambiar a Win 10 (Azul)";
+        } else {
+            body.classList.remove("theme-win11");
+            body.classList.add("theme-win10");
+            themeText.textContent = "Cambiar a Win 11 (Negro)";
+        }
+        speedText.textContent = `Velocidad: ${speeds[currentSpeedIndex].name}`;
+        updateSoundButton();
+    }
+
+    // Cargar y aplicar preferencias al inicio
+    loadPreferences();
+    applyLoadedPreferences();
 
     // Niveles de velocidad (incluye Súper Lenta y Lenta)
     const speeds = [
@@ -83,9 +136,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (Math.random() <= currentSpeed.stepChance) {
                     progress += 1;
                     renderProgress();
+                    playTickSound(); // Sonido de tick al avanzar
                 }
 
                 if (progress >= 100) {
+                    playCompleteSound(); // Sonido de completado
                     setTimeout(() => {
                         progress = 0;
                         renderProgress();
@@ -146,13 +201,75 @@ document.addEventListener("DOMContentLoaded", () => {
             body.classList.add("theme-win10");
             themeText.textContent = "Cambiar a Win 11 (Negro)";
         }
+        savePreferences();
     }
 
     function cycleSpeed() {
         currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
         speedText.textContent = `Velocidad: ${speeds[currentSpeedIndex].name}`;
+        savePreferences();
         if (!isPaused) {
             scheduleNextTick();
+        }
+    }
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+        }
+    }
+
+    function playTone(frequency, duration, type = "sine", volume = 0.08) {
+        if (!soundEnabled || !audioCtx) return;
+        initAudio();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gainNode.gain.value = volume;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + duration);
+    }
+
+    function playTickSound() {
+        // Sonido sutil de 'tick' para cada incremento de progreso
+        playTone(880, 0.06, "square", 0.04);
+    }
+
+    function playCompleteSound() {
+        // Sonido de completado (tipo Windows)
+        playTone(523.25, 0.15, "sine", 0.1);
+        setTimeout(() => playTone(659.25, 0.15, "sine", 0.1), 150);
+        setTimeout(() => playTone(783.99, 0.25, "sine", 0.1), 300);
+    }
+
+    function playBSODSound() {
+        // Sonido grave de error
+        playTone(110, 0.5, "sawtooth", 0.15);
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+            initAudio();
+            playTone(440, 0.1, "sine", 0.1); // Confirmación al activar
+        }
+        savePreferences();
+        updateSoundButton();
+    }
+
+    function updateSoundButton() {
+        if (soundEnabled) {
+            soundIcon.textContent = "🔊";
+            soundText.textContent = "Desactivar sonidos";
+        } else {
+            soundIcon.textContent = "🔇";
+            soundText.textContent = "Activar sonidos";
         }
     }
 
@@ -164,12 +281,70 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function triggerBSOD() {
+        // Pausar simulación actual
+        clearTimeout(timerId);
+        
+        // Crear elemento de pantalla azul si no existe
+        let bsodEl = document.getElementById("bsodScreen");
+        if (!bsodEl) {
+            bsodEl = document.createElement("div");
+            bsodEl.id = "bsodScreen";
+            bsodEl.className = "bsod-screen hidden";
+            bsodEl.innerHTML = `
+                <div class="bsod-content">
+                    <div class="bsod-face">:(</div>
+                    <h1 class="bsod-title">Tu dispositivo tuvo un problema y necesita reiniciarse.</h1>
+                    <p class="bsod-subtitle">Solo estamos recopilando información sobre el error y, a continuación, se reiniciará por ti.</p>
+                    <div class="bsod-progress-group">
+                        <span id="bsodPercent">0</span>% completado
+                    </div>
+                    <div class="bsod-footer">
+                        <div class="bsod-qr">
+                            <div class="bsod-qr-box"></div>
+                        </div>
+                        <div class="bsod-info">
+                            <p>Para obtener más información sobre este problema y posibles correcciones, visita https://www.windows.com/stopcode</p>
+                            <p class="bsod-code">Código de detención: CRITICAL_PROCESS_DIED</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(bsodEl);
+        }
+
+        // Cerrar menú secreto si está abierto
+        toggleMenu(false);
+        bsodEl.classList.remove("hidden");
+        playBSODSound(); // Sonido de error BSOD
+
+        // Simular conteo de BSOD de 0% a 100% y recargar o reiniciar
+        let bsodProgress = 0;
+        const percentEl = document.getElementById("bsodPercent");
+        
+        const bsodInterval = setInterval(() => {
+            bsodProgress += Math.floor(Math.random() * 15) + 5;
+            if (bsodProgress >= 100) {
+                bsodProgress = 100;
+                clearInterval(bsodInterval);
+                setTimeout(() => {
+                    bsodEl.classList.add("hidden");
+                    resetProgress();
+                }, 2000);
+            }
+            if (percentEl) percentEl.textContent = bsodProgress;
+        }, 400);
+    }
+
     // --- Eventos de Clic ---
     closeMenuBtn.addEventListener("click", () => toggleMenu(false));
     togglePlayBtn.addEventListener("click", togglePlayPause);
     resetBtn.addEventListener("click", resetProgress);
     themeBtn.addEventListener("click", toggleTheme);
     speedBtn.addEventListener("click", cycleSpeed);
+    const bsodBtn = document.getElementById("bsodBtn");
+    if (bsodBtn) bsodBtn.addEventListener("click", triggerBSOD);
+    if (soundBtn) soundBtn.addEventListener("click", toggleSound);
     fullscreenBtn.addEventListener("click", toggleFullscreen);
 
     // --- Atajos de Teclado ---
@@ -204,6 +379,12 @@ document.addEventListener("DOMContentLoaded", () => {
             } else if (key === "f") {
                 e.preventDefault(); // Evita abrir buscador del navegador
                 cycleSpeed();
+            } else if (key === "b") {
+                e.preventDefault();
+                triggerBSOD();
+            } else if (key === "m") {
+                e.preventDefault();
+                toggleSound();
             }
         }
 
