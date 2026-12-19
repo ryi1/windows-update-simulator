@@ -190,19 +190,68 @@ Edita variables CSS en `styles.css`:
 
 ---
 
-## 📸 Capturas de Pantalla
+## 🌐 Demo en Vivo (GitHub Pages)
 
-### Tema Windows 10 (Azul)
-![Win10](docs/screenshots/win10.png)
+**👉 [https://ryi1.github.io/windows-update-simulator/](https://ryi1.github.io/windows-update-simulator/)**
 
-### Tema Windows 11 (Negro)
-![Win11](docs/screenshots/win11.png)
+La aplicación está desplegada automáticamente en GitHub Pages. Cada push a `main` actualiza el sitio.
 
-### Menú Secreto
-![Menu](docs/screenshots/menu.png)
+---
 
-### Pantalla Azul (BSOD)
-![BSOD](docs/screenshots/bsod.png)
+## 📖 Guía Completa de Uso
+
+### 1. Primera vez / Interacción inicial
+Al abrir la página verás la pantalla de actualización de Windows. **Importante:** Los sonidos requieren una interacción del usuario primero (política de autoplay del navegador). Haz **clic en cualquier parte de la pantalla** o presiona `Ctrl + Shift + A` para abrir el menú — esto habilita el `AudioContext`.
+
+### 2. Menú Secreto (Panel de Control)
+
+**Abrir:** `Ctrl + Shift + A`  |  **Cerrar:** `Esc` o botón `✕`
+
+El menú aparece deslizándose desde arriba con un indicador de estado (● verde = corriendo, ● ámbar = pausado).
+
+#### Botones del menú (de arriba a abajo):
+
+| Botón | Atajo | Descripción |
+|-------|-------|-------------|
+| **▶ Pausar / Reanudar progreso** | `Ctrl + A` | Alterna la simulación. Al pausar, el spinner se detiene y la barra se queda fija. |
+| **↻ Reiniciar desde 0%** | `Ctrl + S` | Resetea la barra al 0%, mensajes iniciales y reinicia el bucle. |
+| **🎨 Cambiar a Win 11 (Negro) / Win 10 (Azul)** | `Ctrl + D` | Alterna entre tema azul clásico (Win10) y negro puro (Win11). El indicador del botón (●) cambia de color. |
+| **⚡ Velocidad: Normal** | `Ctrl + F` | Cicla: **Súper Lenta** → **Lenta** → **Normal** → **Rápida** → (vuelve a Súper Lenta). El nombre se actualiza en el botón. |
+| **💀 Simular Pantalla Azul (BSOD)** | `Ctrl + B` | Lanza una BSOD realista con progreso 0→100%, código `CRITICAL_PROCESS_DIED`, QR simulado y sonido grave. Al terminar, vuelve solo al simulador. |
+| **🔊 Activar / Desactivar sonidos** | `Ctrl + M` | Toggle global. Al activar, suena un tono de confirmación. Los sonidos incluyen: *tick* por cada %, melodía al 100%, error en BSOD. |
+| **⛶ Pantalla completa** | `F11` | Alterna modo fullscreen nativo del navegador. Ideal para bromas en kioscos. |
+
+### 3. Atajos de Teclado — Referencia Rápida
+
+| Combinación | Acción | Funciona con menú cerrado |
+|-------------|--------|---------------------------|
+| `Ctrl + Shift + A` | Abrir/cerrar menú secreto | ✅ Sí |
+| `Esc` | Cerrar menú (si está abierto) | ✅ Sí |
+| `Ctrl + A` | Pausar/Reanudar | ✅ Sí |
+| `Ctrl + S` | Reiniciar al 0% | ✅ Sí |
+| `Ctrl + D` | Cambiar tema | ✅ Sí |
+| `Ctrl + F` | Cambiar velocidad | ✅ Sí |
+| `Ctrl + B` | Lanzar BSOD | ✅ Sí |
+| `Ctrl + M` | Toggle sonidos | ✅ Sí |
+| `F11` | Fullscreen | ✅ Sí |
+
+> **Nota:** Todos los atajos `Ctrl + letra` funcionan **sin necesidad de tener el menú abierto**. Están diseñados para control rápido "a ciegas" durante una broma o demo.
+
+### 4. Comportamiento de la Simulación
+
+- **Progreso no lineal:** No avanza 1% cada X ms fijos. Usa `stepChance` (probabilidad) y `delay` aleatorio entre `minDelay` y `maxDelay` por nivel de velocidad.
+- **Pausas "realistas":** En porcentajes **27%, 44%, 68%, 88%, 99%** el delay se multiplica ×2.2 (simula "atascos" típicos de Windows).
+- **Mensajes contextuales:** Cambian automáticamente en 4 tramos (0-29, 30-74, 75-99, 100).
+- **Auto-reinicio:** Al llegar a 100% → suena melodía → espera 3s → vuelve a 0% y continua.
+
+### 5. Persistencia (LocalStorage)
+
+Tus ajustes se guardan **automáticamente** al cambiar cualquier opción:
+- `isWin11` (booleano)
+- `currentSpeedIndex` (0-3)
+- `soundEnabled` (booleano)
+
+Al recargar la página (F5) o cerrar/abrir el navegador, **todo se restaura**.
 
 ---
 
