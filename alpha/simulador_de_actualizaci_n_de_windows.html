@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizando Windows</title>
+    <!-- Cargamos Tailwind CSS para utilidades y diseño responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Segoe UI / Inter para máxima similitud con Windows -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos base y tipografía estilo Windows */
+        body {
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            overflow: hidden;
+            transition: background-color 0.6s ease;
+            cursor: none;
+        }
+
+        body.menu-active {
+            cursor: default;
+        }
+
+        /* Temas de fondo (Windows 10 Azul vs Windows 11 Negro) */
+        .theme-win10 {
+            background-color: #0078D7;
+            color: #ffffff;
+        }
+
+        .theme-win11 {
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+        /* Animación clásica de los puntos giratorios de Windows */
+        .win-loader {
+            position: relative;
+            width: 56px;
+            height: 56px;
+        }
+
+        .win-loader .dot {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: rotate(225deg);
+            animation: winOrbit 4.5s infinite;
+        }
+
+        .win-loader .dot::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        /* Retrasos escalonados para cada uno de los 5 puntos */
+        .win-loader .dot:nth-child(1) { animation-delay: 0.18s; }
+        .win-loader .dot:nth-child(2) { animation-delay: 0.36s; }
+        .win-loader .dot:nth-child(3) { animation-delay: 0.54s; }
+        .win-loader .dot:nth-child(4) { animation-delay: 0.72s; }
+        .win-loader .dot:nth-child(5) { animation-delay: 0.90s; }
+
+        @keyframes winOrbit {
+            0% {
+                transform: rotate(225deg);
+                opacity: 1;
+                animation-timing-function: ease-out;
+            }
+            7% {
+                transform: rotate(345deg);
+                animation-timing-function: linear;
+            }
+            30% {
+                transform: rotate(455deg);
+                animation-timing-function: ease-in-out;
+            }
+            39% {
+                transform: rotate(690deg);
+                animation-timing-function: linear;
+            }
+            70% {
+                transform: rotate(815deg);
+                opacity: 1;
+                animation-timing-function: ease-out;
+            }
+            75% {
+                transform: rotate(945deg);
+                animation-timing-function: ease-out;
+            }
+            76% {
+                transform: rotate(945deg);
+                opacity: 0;
+            }
+            100% {
+                transform: rotate(945deg);
+                opacity: 0;
+            }
+        }
+
+        /* Estado pausado para el spinner */
+        .paused .dot {
+            animation-play-state: paused;
+        }
+
+        /* Efecto de brillo sutil recorriendo la barra de progreso */
+        .progress-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.45),
+                transparent
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        .paused .progress-shimmer::after {
+            animation-play-state: paused;
+        }
+
+        @keyframes shimmer {
+            100% {
+                left: 160%;
+            }
+        }
+
+        /* Transición suave para cambios de texto */
+        .fade-text {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* Menú oculto flotante */
+        #secret-menu {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        #secret-menu.hidden-menu {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -46%) scale(0.96);
+        }
+
+        #secret-menu.visible-menu {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body class="theme-win10 min-h-screen w-full flex flex-col justify-center items-center text-center p-6 relative">
+
+    <!-- Contenedor Central Perfectamente Alineado -->
+    <main class="flex flex-col items-center justify-center text-center max-w-2xl w-full px-4 z-10">
+        
+        <!-- Spinner clásico de Windows -->
+        <div id="spinner" class="win-loader mb-7" aria-hidden="true">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <!-- Bloque de Texto Principal (idéntico a la pantalla de Windows) -->
+        <div class="space-y-1.5 mb-6">
+            <h1 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-normal leading-snug">
+                <span id="status-message" class="fade-text">Trabajando en las actualizaciones</span> <span id="progress-wrapper"><span id="progress-percent">0</span>%</span>
+            </h1>
+            
+            <p id="sub-message" class="text-lg sm:text-xl md:text-[22px] font-normal opacity-95 fade-text leading-snug">
+                Mantén el equipo enchufado.
+            </p>
+        </div>
+
+        <!-- Barra de Carga Sutil y Centrada -->
+        <div class="w-full max-w-[260px] sm:max-w-[320px] bg-white/20 h-1.5 rounded-full overflow-hidden shadow-inner">
+            <div id="progress-bar" 
+                 class="bg-white h-full rounded-full transition-all duration-300 ease-out progress-shimmer" 
+                 style="width: 0%;">
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Aviso Inferior Centrado -->
+    <footer class="fixed bottom-12 sm:bottom-16 left-0 right-0 flex justify-center items-center px-4 z-10 pointer-events-none">
+        <p id="restart-notice" class="text-base sm:text-lg md:text-[20px] font-normal opacity-95 text-center">
+            Es posible que el equipo se reinicie varias veces.
+        </p>
+    </footer>
+
+    <!-- Menú Secreto (Ctrl + Shift + A) -->
+    <aside id="secret-menu" 
+           role="dialog" 
+           aria-label="Panel de control de simulación"
+           class="hidden-menu fixed top-1/2 left-1/2 z-50 w-[90%] max-w-sm bg-neutral-900/90 text-white backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-2xl text-left">
+        
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/15">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                <h2 class="text-sm font-semibold tracking-wide uppercase text-white/90">Controles de Simulación</h2>
+            </div>
+            <button id="btn-close-menu" 
+                    type="button" 
+                    class="text-white/60 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"
+                    title="Cerrar menú (Esc)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+            <!-- Pausar / Reanudar -->
+            <button id="btn-toggle" 
+                    type="button"
+                    class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] transition text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <svg id="icon-pause" class="w-4 h-4 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                    <svg id="icon-play" class="w-4 h-4 text-emerald-400 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <span id="btn-toggle-text">Pausar progreso</span>
+                </span>
+                <span class="text-xs text-white/50">Estado</span>
+            </button>
+
+            <!-- Reiniciar -->
+            <button id="btn-restart" 
+                    type="button"
+                    class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] transition text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>Reiniciar desde 0%</span>
+                </span>
+                <span class="text-xs text-white/50">Reset</span>
+            </button>
+
+            <!-- Cambiar Estilo (Win 10 Azul / Win 11 Negro) -->
+            <button id="btn-theme" 
+                    type="button"
+                    class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] transition text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <span id="theme-dot" class="w-3.5 h-3.5 rounded-full bg-[#0078D7] border border-white/60"></span>
+                    <span id="btn-theme-text">Cambiar a Win 11 (Negro)</span>
+                </span>
+                <span class="text-xs text-white/50">Tema</span>
+            </button>
+
+            <!-- Velocidad -->
+            <button id="btn-speed" 
+                    type="button"
+                    class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] transition text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span id="btn-speed-text">Velocidad: Normal</span>
+                </span>
+                <span class="text-xs text-white/50">Ritmo</span>
+            </button>
+
+            <!-- Pantalla Completa -->
+            <button id="btn-fullscreen" 
+                    type="button"
+                    class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] transition text-sm font-medium cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                    <span id="btn-fullscreen-text">Pantalla completa</span>
+                </span>
+                <span class="text-xs text-white/50">F11</span>
+            </button>
+        </div>
+
+        <p class="mt-4 pt-3 border-t border-white/10 text-[11px] text-center text-white/60">
+            Presiona <kbd class="px-1.5 py-0.5 bg-white/15 rounded text-white/90 font-mono">Ctrl + Shift + A</kbd> o <kbd class="px-1.5 py-0.5 bg-white/15 rounded text-white/90 font-mono">Esc</kbd> para ocultar este menú
+        </p>
+    </aside>
+
+    <script>
+        /**
+         * Lógica de simulación de la pantalla de actualizaciones de Windows.
+         * Incluye menú oculto activado con Ctrl + Shift + A, progreso realista,
+         * cambio dinámico de textos y modo pantalla completa.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referencias a elementos del DOM
+            const body = document.body;
+            const spinner = document.getElementById('spinner');
+            const statusMessageEl = document.getElementById('status-message');
+            const progressWrapperEl = document.getElementById('progress-wrapper');
+            const progressPercentEl = document.getElementById('progress-percent');
+            const progressBarEl = document.getElementById('progress-bar');
+            const subMessageEl = document.getElementById('sub-message');
+            const restartNoticeEl = document.getElementById('restart-notice');
+
+            // Menú secreto y botones de control
+            const secretMenu = document.getElementById('secret-menu');
+            const btnCloseMenu = document.getElementById('btn-close-menu');
+            const btnToggle = document.getElementById('btn-toggle');
+            const btnToggleText = document.getElementById('btn-toggle-text');
+            const iconPause = document.getElementById('icon-pause');
+            const iconPlay = document.getElementById('icon-play');
+            const btnRestart = document.getElementById('btn-restart');
+            const btnTheme = document.getElementById('btn-theme');
+            const btnThemeText = document.getElementById('btn-theme-text');
+            const themeDot = document.getElementById('theme-dot');
+            const btnSpeed = document.getElementById('btn-speed');
+            const btnSpeedText = document.getElementById('btn-speed-text');
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+            const btnFullscreenText = document.getElementById('btn-fullscreen-text');
+
+            // Estado de la simulación
+            let progress = 0;
+            let isPaused = false;
+            let isWin11 = false;
+            let isFast = false;
+            let isMenuOpen = false;
+            let timerId = null;
+
+            // Etapas y mensajes fieles a Windows
+            const stages = [
+                {
+                    min: 0,
+                    max: 84,
+                    title: "Trabajando en las actualizaciones",
+                    sub: "Mantén el equipo enchufado.",
+                    showPercent: true
+                },
+                {
+                    min: 85,
+                    max: 99,
+                    title: "Trabajando en las actualizaciones",
+                    sub: "No apagues el equipo. Esto tardará un momento.",
+                    showPercent: true
+                },
+                {
+                    min: 100,
+                    max: 100,
+                    title: "Reiniciando...",
+                    sub: "Espera un momento.",
+                    showPercent: false
+                }
+            ];
+
+            /**
+             * Abre o cierra el menú de controles oculto.
+             */
+            function setMenuVisibility(open) {
+                isMenuOpen = open;
+                if (isMenuOpen) {
+                    secretMenu.classList.remove('hidden-menu');
+                    secretMenu.classList.add('visible-menu');
+                    body.classList.add('menu-active');
+                } else {
+                    secretMenu.classList.remove('visible-menu');
+                    secretMenu.classList.add('hidden-menu');
+                    body.classList.remove('menu-active');
+                }
+            }
+
+            /**
+             * Actualiza el texto mostrado con una transición suave si ha cambiado.
+             */
+            function updateMessages(currentProgress) {
+                const stage = stages.find(s => currentProgress >= s.min && currentProgress <= s.max);
+                if (!stage) return;
+
+                if (statusMessageEl.textContent !== stage.title) {
+                    statusMessageEl.style.opacity = '0';
+                    setTimeout(() => {
+                        statusMessageEl.textContent = stage.title;
+                        statusMessageEl.style.opacity = '1';
+                    }, 200);
+                }
+
+                if (subMessageEl.textContent !== stage.sub) {
+                    subMessageEl.style.opacity = '0';
+                    setTimeout(() => {
+                        subMessageEl.textContent = stage.sub;
+                        subMessageEl.style.opacity = '0.95';
+                    }, 200);
+                }
+
+                progressWrapperEl.style.display = stage.showPercent ? 'inline' : 'none';
+                restartNoticeEl.style.visibility = currentProgress >= 100 ? 'hidden' : 'visible';
+            }
+
+            /**
+             * Renderiza el porcentaje y el ancho de la barra de progreso.
+             */
+            function renderProgress() {
+                const rounded = Math.min(100, Math.floor(progress));
+                progressPercentEl.textContent = rounded;
+                progressBarEl.style.width = `${rounded}%`;
+                updateMessages(rounded);
+            }
+
+            /**
+             * Bucle principal que simula el avance irregular típico de Windows.
+             */
+            function scheduleNextTick() {
+                if (isPaused || progress >= 100) return;
+
+                const isStuckMoment = (Math.floor(progress) === 32 || Math.floor(progress) === 78 || Math.floor(progress) === 99);
+                const baseDelay = isStuckMoment 
+                    ? Math.floor(Math.random() * 1400) + 1200
+                    : Math.floor(Math.random() * 450) + 180;
+                
+                const delay = isFast ? Math.max(50, Math.floor(baseDelay / 4)) : baseDelay;
+
+                timerId = setTimeout(() => {
+                    if (isPaused) return;
+
+                    const increment = Math.random() < 0.75 ? 1 : (Math.random() < 0.8 ? 2 : 3);
+                    progress = Math.min(100, progress + increment);
+                    
+                    renderProgress();
+
+                    if (progress < 100) {
+                        scheduleNextTick();
+                    }
+                }, delay);
+            }
+
+            /**
+             * Alterna entre estado pausado y activo.
+             */
+            function toggleSimulation() {
+                isPaused = !isPaused;
+
+                if (isPaused) {
+                    clearTimeout(timerId);
+                    body.classList.add('paused');
+                    spinner.classList.add('paused');
+                    btnToggleText.textContent = 'Reanudar progreso';
+                    iconPause.classList.add('hidden');
+                    iconPlay.classList.remove('hidden');
+                } else {
+                    body.classList.remove('paused');
+                    spinner.classList.remove('paused');
+                    if (progress < 100) {
+                        scheduleNextTick();
+                    }
+                    btnToggleText.textContent = 'Pausar progreso';
+                    iconPause.classList.remove('hidden');
+                    iconPlay.classList.add('hidden');
+                }
+            }
+
+            /**
+             * Reinicia la simulación desde 0%.
+             */
+            function restartSimulation() {
+                clearTimeout(timerId);
+                progress = 0;
+                isPaused = false;
+
+                body.classList.remove('paused');
+                spinner.classList.remove('paused');
+                btnToggleText.textContent = 'Pausar progreso';
+                iconPause.classList.remove('hidden');
+                iconPlay.classList.add('hidden');
+
+                renderProgress();
+                scheduleNextTick();
+            }
+
+            /**
+             * Alterna entre el fondo azul clásico (Win 10) y el fondo negro moderno (Win 11).
+             */
+            function toggleTheme() {
+                isWin11 = !isWin11;
+                if (isWin11) {
+                    body.classList.remove('theme-win10');
+                    body.classList.add('theme-win11');
+                    btnThemeText.textContent = 'Cambiar a Win 10 (Azul)';
+                    themeDot.style.backgroundColor = '#000000';
+                } else {
+                    body.classList.remove('theme-win11');
+                    body.classList.add('theme-win10');
+                    btnThemeText.textContent = 'Cambiar a Win 11 (Negro)';
+                    themeDot.style.backgroundColor = '#0078D7';
+                }
+            }
+
+            /**
+             * Alterna entre velocidad normal y rápida.
+             */
+            function toggleSpeed() {
+                isFast = !isFast;
+                btnSpeedText.textContent = isFast ? 'Velocidad: Rápida' : 'Velocidad: Normal';
+                if (!isPaused && progress < 100) {
+                    clearTimeout(timerId);
+                    scheduleNextTick();
+                }
+            }
+
+            /**
+             * Alterna el modo pantalla completa.
+             */
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                    btnFullscreenText.textContent = 'Salir de pantalla completa';
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                    btnFullscreenText.textContent = 'Pantalla completa';
+                }
+            }
+
+            // Atajo de teclado Ctrl + Shift + A (y Escape para cerrar)
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    setMenuVisibility(!isMenuOpen);
+                } else if (e.key === 'Escape' && isMenuOpen) {
+                    e.preventDefault();
+                    setMenuVisibility(false);
+                }
+            });
+
+            // Eventos de botones del menú
+            btnCloseMenu.addEventListener('click', () => setMenuVisibility(false));
+            btnToggle.addEventListener('click', toggleSimulation);
+            btnRestart.addEventListener('click', restartSimulation);
+            btnTheme.addEventListener('click', toggleTheme);
+            btnSpeed.addEventListener('click', toggleSpeed);
+            btnFullscreen.addEventListener('click', toggleFullscreen);
+
+            // Iniciar simulación al cargar
+            renderProgress();
+            scheduleNextTick();
+        });
+    </script>
+</body>
+</html>

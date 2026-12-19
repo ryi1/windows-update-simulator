@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizando Windows</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-win10">
+
+    <!-- Contenedor principal centrado -->
+    <main class="update-container" id="updateContainer">
+        <!-- Anillo de puntos giratorios estilo Windows -->
+        <div class="spinner" aria-hidden="true">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <!-- Textos principales centrados -->
+        <div class="status-text">
+            <p class="primary-line">
+                <span id="statusMessage">Trabajando en las actualizaciones</span> <span id="percentage">0</span>%
+            </p>
+            <p class="secondary-line" id="subMessage">Mantén el equipo enchufado.</p>
+        </div>
+
+        <!-- Barra de carga -->
+        <div class="progress-wrapper">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Aviso inferior -->
+    <footer class="bottom-notice">
+        <p>Es posible que el equipo se reinicie varias veces.</p>
+    </footer>
+
+    <!-- Menú oculto (Ctrl + Shift + A) -->
+    <aside class="secret-menu hidden" id="secretMenu" role="dialog" aria-label="Controles de simulación">
+        <div class="menu-header">
+            <div class="menu-title-group">
+                <span class="status-indicator" id="menuIndicator"></span>
+                <h2>CONTROLES DE SIMULACIÓN</h2>
+            </div>
+            <button class="close-btn" id="closeMenuBtn" title="Cerrar (Esc)">✕</button>
+        </div>
+
+        <hr class="menu-divider">
+
+        <div class="menu-actions">
+            <button class="menu-btn" id="togglePlayBtn">
+                <span class="btn-left">
+                    <span class="icon icon-play" id="playIcon">▶</span>
+                    <span id="playText">Pausar progreso</span>
+                </span>
+                <kbd class="shortcut-badge">Ctrl + A</kbd>
+            </button>
+
+            <button class="menu-btn" id="resetBtn">
+                <span class="btn-left">
+                    <span class="icon icon-reset">↻</span>
+                    <span>Reiniciar desde 0%</span>
+                </span>
+                <kbd class="shortcut-badge">Ctrl + S</kbd>
+            </button>
+
+            <button class="menu-btn" id="themeBtn">
+                <span class="btn-left">
+                    <span class="theme-dot" id="themeDot"></span>
+                    <span id="themeText">Cambiar a Win 11 (Negro)</span>
+                </span>
+                <kbd class="shortcut-badge">Ctrl + D</kbd>
+            </button>
+
+            <button class="menu-btn" id="speedBtn">
+                <span class="btn-left">
+                    <span class="icon icon-speed">⚡</span>
+                    <span id="speedText">Velocidad: Normal</span>
+                </span>
+                <kbd class="shortcut-badge">Ctrl + F</kbd>
+            </button>
+
+            <button class="menu-btn" id="fullscreenBtn">
+                <span class="btn-left">
+                    <span class="icon icon-fs">⛶</span>
+                    <span>Pantalla completa</span>
+                </span>
+                <kbd class="shortcut-badge">F11</kbd>
+            </button>
+        </div>
+
+        <hr class="menu-divider">
+
+        <div class="menu-footer">
+            Presiona <kbd>Ctrl + Shift + A</kbd> o <kbd>Esc</kbd> para ocultar este menú
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+</body>
+</html>
